@@ -1,4 +1,4 @@
-# SpringBoot StockAnalytics VA Dec2025
+# SpringBoot-StockAnalytics-Skeleton
 
 
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.evr-tec.com/aditya/SpringBoot-StockAnalytics-VA-Dec2025.git
+git remote add origin http://gitlab.endeavourtech.io/srikar/springboot-stockanalytics-skeleton.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](http://gitlab.endeavourtech.io/aditya/SpringBoot-StockAnalytics-VA-Dec2025/-/settings/integrations)
+- [ ] [Set up project integrations](http://gitlab.endeavourtech.io/srikar/springboot-stockanalytics-skeleton/-/settings/integrations)
 
 ## Collaborate with your team
 
