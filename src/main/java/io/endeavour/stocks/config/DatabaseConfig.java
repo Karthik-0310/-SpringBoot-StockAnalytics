@@ -30,7 +30,7 @@ public class DatabaseConfig {
         return new JdbcTemplate(dataSource);
     }
 
-    @Bean
+    @Bean (value = "namedParameterJdbcTemplate")
     public NamedParameterJdbcTemplate getNamedParameterJdbcTemplate() {
         return new NamedParameterJdbcTemplate(dataSource);
     }
