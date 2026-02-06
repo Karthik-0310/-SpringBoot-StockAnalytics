@@ -1,10 +1,13 @@
 package io.endeavour.stocks.controller;
 
+import io.endeavour.stocks.entity.stocks.StockFundamentals;
 import io.endeavour.stocks.request.PriceHistoryRequestVO;
 import io.endeavour.stocks.service.MarketAnalyticsService;
+import io.endeavour.stocks.vo.CompanyLocationsVO;
 import io.endeavour.stocks.vo.StockFundamentalsWithNamesVO;
 import io.endeavour.stocks.vo.StockPriceHistoryVO;
 
+import io.endeavour.stocks.vo.StocksLookupVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,14 +30,16 @@ public class StocksController {
     private static final Logger LOGGER = LoggerFactory.getLogger(StocksController.class);
 
     @Autowired
-    MarketAnalyticsService marketAnalyticsService;
+    private MarketAnalyticsService marketAnalyticsService;
+
+
 
     @GetMapping(value = "/getSingleStockPriceHistory/{tickerSymbol}")
     public List<StockPriceHistoryVO> getSingleStockPriceHistory(
             @PathVariable(value = "tickerSymbol") String tickerSymbol,
             @RequestParam(value = "fromDate") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate fromDate,
             @RequestParam(value = "toDate") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate toDate,
-            @RequestParam(value = "sortcolumn", required = false) Optional<String> sortColumn,
+            @RequestParam(value = "sortColumn", required = false) Optional<String> sortColumn,
             @RequestParam(value = "sortOrder", required = false) Optional<String> sortOrder) {
 
         //Input Parameter Validation
@@ -95,6 +100,31 @@ public class StocksController {
 //        LOGGER.info("retrieved ");
         return allStockFundamentalsWithNamesList;
     }
+
+    @GetMapping(value = "/getCompanyLocations")
+    public List<CompanyLocationsVO> getCompanyLocations(){
+        List<CompanyLocationsVO> allCopanyLocationsList = marketAnalyticsService.getAllCompanyLocations();
+        allCopanyLocationsList.sort(Comparator.comparing(CompanyLocationsVO::getTickerSymbol));
+        return allCopanyLocationsList;
+    }
+
+    @GetMapping(value = "/getAllStockNames")
+    public List<StocksLookupVO> getAllStockNames(){
+        List<StocksLookupVO> allStockNamesList = marketAnalyticsService.getAllStocks();
+        return allStockNamesList;
+    }
+
+    @GetMapping(value = "/getAllStockFundamentalsJPA")
+    public List<StockFundamentals> getAllStockFundamentalsJPA(){
+        return marketAnalyticsService.getAllStockFundamentalsJPA();
+    }
+
+
+
+
+
+
+
 
 
     /**

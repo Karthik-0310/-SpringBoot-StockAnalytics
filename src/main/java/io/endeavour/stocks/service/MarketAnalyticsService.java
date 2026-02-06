@@ -1,10 +1,9 @@
 package io.endeavour.stocks.service;
 
-import io.endeavour.stocks.StockException;
-import io.endeavour.stocks.dao.PriceHistoryDAO;
-import io.endeavour.stocks.dao.StockFundamentalsDAO;
-import io.endeavour.stocks.vo.StockFundamentalsWithNamesVO;
-import io.endeavour.stocks.vo.StockPriceHistoryVO;
+import io.endeavour.stocks.dao.*;
+import io.endeavour.stocks.entity.stocks.StockFundamentals;
+import io.endeavour.stocks.repository.stocks.StockFundamentalsRepository;
+import io.endeavour.stocks.vo.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,18 +18,26 @@ import java.util.Optional;
 public class MarketAnalyticsService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MarketAnalyticsService.class);
-    @Autowired
-    private PriceHistoryDAO priceHistoryDAO;
+    private final PriceHistoryDAO priceHistoryDAO;
     private final StockFundamentalsDAO stockFundamentalsDAO;
-
-//    @Autowired //Autowire by Name
-//    PriceHistoryDAO priceHistoryDAO;
+    private final CompanyLocationsDAO companyLocationsDAO;
+    private final StockLookupDAO stockLookupDAO;
+    private final HighestVolumeDAO highestVolumeDAO;
+    private final CityPriceSummaryDAO cityPriceSummaryDAO;
+    private final TopGainerDAO topGainerDAO;
+    StockFundamentalsRepository stockFundamentalsRepository;
 
     @Autowired // Constructor Autowiring
     public MarketAnalyticsService(PriceHistoryDAO priceHistoryDAO,
-                                  StockFundamentalsDAO stockFundamentalsDAO) {
+                                  StockFundamentalsDAO stockFundamentalsDAO, CompanyLocationsDAO companyLocationsDAO,  StockLookupDAO stockLookupDAO, HighestVolumeDAO highestVolumeDAO, CityPriceSummaryDAO cityPriceSummaryDAO, TopGainerDAO topGainerDAO, StockFundamentalsRepository stockFundamentalsRepository) {
         this.priceHistoryDAO = priceHistoryDAO;
         this.stockFundamentalsDAO = stockFundamentalsDAO;
+        this.companyLocationsDAO = companyLocationsDAO;
+        this.stockLookupDAO = stockLookupDAO;
+        this.highestVolumeDAO = highestVolumeDAO;
+        this.cityPriceSummaryDAO = cityPriceSummaryDAO;
+        this.topGainerDAO = topGainerDAO;
+        this.stockFundamentalsRepository = stockFundamentalsRepository;
     }
 
     // Change from LocalDate tradingDate to fromDate and toDate
@@ -72,5 +79,39 @@ public class MarketAnalyticsService {
         .toList();
 
     }
+
+    public List<CompanyLocationsVO> getAllCompanyLocations(){
+        List<CompanyLocationsVO> allCompanyLocationsList = companyLocationsDAO.getCompanyLocations();
+        return allCompanyLocationsList;
+    }
+
+    public List<StocksLookupVO> getAllStocks(){
+        List<StocksLookupVO> allStocksList = stockLookupDAO.getAllStocks();
+        return allStocksList;
+    }
+
+    public StateVolumeInsightVO getHighestVolumeByState(String state, LocalDate tradingDate){
+        StateVolumeInsightVO highestVolumeByState = highestVolumeDAO.getHighestVolumeDAO(state, tradingDate);
+        return highestVolumeByState;
+    }
+
+    public List<CityPriceSummaryVO> getAverageOpenCloseByCity(String city, LocalDate tradingDate) {
+        List<CityPriceSummaryVO> summary = cityPriceSummaryDAO.getAverageOpenCloseByCity(city, tradingDate);
+        return summary;
+    }
+
+    public List<TopGainerVO> getTopGainerByState(String state, LocalDate tradingDate) {
+        List<TopGainerVO> topGainer = topGainerDAO.getTopGainerByState(state, tradingDate);
+        return topGainer;
+    }
+
+
+    public List<StockFundamentals> getAllStockFundamentalsJPA() {
+        return stockFundamentalsRepository.findAll();
+    }
+
+
+
+
 
 }

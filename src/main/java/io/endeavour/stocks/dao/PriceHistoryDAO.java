@@ -47,7 +47,6 @@ public class PriceHistoryDAO {
                         sph.ticker_symbol = ?
                         and sph.trading_date between ? and ?
                """;
-
        try {
            //Passing input parameters into an Object Array and feed that array into the query method of jdbcTemplate
            Object[] inputParams = new Object[]{tickerSymbol, fromDate, toDate};
