@@ -1,6 +1,8 @@
 package io.endeavour.stocks.controller;
 
+import io.endeavour.stocks.entity.stocks.SectorLookup;
 import io.endeavour.stocks.entity.stocks.StockFundamentals;
+import io.endeavour.stocks.entity.stocks.SubsectorLookup;
 import io.endeavour.stocks.request.PriceHistoryRequestVO;
 import io.endeavour.stocks.service.MarketAnalyticsService;
 import io.endeavour.stocks.vo.CompanyLocationsVO;
@@ -120,7 +122,16 @@ public class StocksController {
     }
 
 
+    @GetMapping(value = "/getAllSectors")
+    public List<SectorLookup> getAllSectors(){
+        return marketAnalyticsService.getAllSectorsList();
+    }
 
+
+    @GetMapping(value = "/getAllSubsectors")
+    public List<SubsectorLookup> getAllSubSectors(){
+        return marketAnalyticsService.getAllSubSectors();
+    }
 
 
 

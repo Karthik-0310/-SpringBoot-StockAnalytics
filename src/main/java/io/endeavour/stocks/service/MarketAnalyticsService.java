@@ -1,8 +1,12 @@
 package io.endeavour.stocks.service;
 
 import io.endeavour.stocks.dao.*;
+import io.endeavour.stocks.entity.stocks.SectorLookup;
 import io.endeavour.stocks.entity.stocks.StockFundamentals;
+import io.endeavour.stocks.entity.stocks.SubsectorLookup;
+import io.endeavour.stocks.repository.stocks.SectorLookupRepository;
 import io.endeavour.stocks.repository.stocks.StockFundamentalsRepository;
+import io.endeavour.stocks.repository.stocks.SubSectorLookupRepository;
 import io.endeavour.stocks.vo.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,11 +29,14 @@ public class MarketAnalyticsService {
     private final HighestVolumeDAO highestVolumeDAO;
     private final CityPriceSummaryDAO cityPriceSummaryDAO;
     private final TopGainerDAO topGainerDAO;
+    private final SectorLookupRepository sectorLookupRepository;
+    private final SubSectorLookupRepository subSectorLookupRepository;
+
     StockFundamentalsRepository stockFundamentalsRepository;
 
     @Autowired // Constructor Autowiring
     public MarketAnalyticsService(PriceHistoryDAO priceHistoryDAO,
-                                  StockFundamentalsDAO stockFundamentalsDAO, CompanyLocationsDAO companyLocationsDAO,  StockLookupDAO stockLookupDAO, HighestVolumeDAO highestVolumeDAO, CityPriceSummaryDAO cityPriceSummaryDAO, TopGainerDAO topGainerDAO, StockFundamentalsRepository stockFundamentalsRepository) {
+                                  StockFundamentalsDAO stockFundamentalsDAO, CompanyLocationsDAO companyLocationsDAO, StockLookupDAO stockLookupDAO, HighestVolumeDAO highestVolumeDAO, CityPriceSummaryDAO cityPriceSummaryDAO, TopGainerDAO topGainerDAO, StockFundamentalsRepository stockFundamentalsRepository, SectorLookupRepository sectorLookupRepository, SubSectorLookupRepository subSectorLookupRepository) {
         this.priceHistoryDAO = priceHistoryDAO;
         this.stockFundamentalsDAO = stockFundamentalsDAO;
         this.companyLocationsDAO = companyLocationsDAO;
@@ -38,6 +45,8 @@ public class MarketAnalyticsService {
         this.cityPriceSummaryDAO = cityPriceSummaryDAO;
         this.topGainerDAO = topGainerDAO;
         this.stockFundamentalsRepository = stockFundamentalsRepository;
+        this.sectorLookupRepository = sectorLookupRepository;
+        this.subSectorLookupRepository = subSectorLookupRepository;
     }
 
     // Change from LocalDate tradingDate to fromDate and toDate
@@ -108,6 +117,16 @@ public class MarketAnalyticsService {
 
     public List<StockFundamentals> getAllStockFundamentalsJPA() {
         return stockFundamentalsRepository.findAll();
+    }
+
+    //Method to get all sectors list
+    public List<SectorLookup> getAllSectorsList(){
+        return sectorLookupRepository.findAll();
+    }
+
+    //Method to get all subSectors List
+    public List<SubsectorLookup> getAllSubSectors(){
+        return subSectorLookupRepository.findAll();
     }
 
 
