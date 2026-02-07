@@ -22,7 +22,9 @@ import javax.sql.DataSource;
  * Class not necessary today, just written to highlight how things work behind the scenes.
  */
 @Configuration
-@EnableJpaRepositories(basePackages = {"io.endeavour.stocks.repository.stocks"}, entityManagerFactoryRef = "entityManagerFactory", transactionManagerRef = "transactionManager")
+@EnableJpaRepositories(basePackages = {"io.endeavour.stocks.repository.stocks"},
+        entityManagerFactoryRef = "entityManagerFactory",
+        transactionManagerRef = "transactionManager")
 
 public class StocksDatabaseConfig {
 

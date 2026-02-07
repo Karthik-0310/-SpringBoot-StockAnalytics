@@ -116,7 +116,9 @@ public class MarketAnalyticsService {
 
 
     public List<StockFundamentals> getAllStockFundamentalsJPA() {
-        return stockFundamentalsRepository.findAll();
+        return stockFundamentalsRepository.findAll().stream()
+                .sorted(Comparator.comparing(StockFundamentals::getTickerSymbol))
+                .toList();
     }
 
     //Method to get all sectors list

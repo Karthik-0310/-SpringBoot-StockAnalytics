@@ -16,8 +16,10 @@ import org.springframework.orm.jpa.vendor.Database;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 
 @Configuration
-@EnableJpaRepositories(basePackages = {"io.endeavour.stocks.repository.crud"}, entityManagerFactoryRef = "entityManagerFactoryCrud",
-transactionManagerRef = "transactionManager")
+@EnableJpaRepositories(
+        basePackages = {"io.endeavour.stocks.repository.crud"},
+        entityManagerFactoryRef = "entityManagerFactoryCrud",
+        transactionManagerRef = "transactionManagerCrud")
 public class CrudDatabaseConfig {
 
     @Bean(name = "dataSourceCrud")

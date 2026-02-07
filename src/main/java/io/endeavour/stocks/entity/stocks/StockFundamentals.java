@@ -1,11 +1,10 @@
 package io.endeavour.stocks.entity.stocks;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.Objects;
 
 /**
@@ -18,8 +17,25 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
     @Id //Added because ticker_symbol is the primary key for this table
     private String tickerSymbol;
 
-    @Column(name = "sector_id")
-    private int sectorID;
+//    @Column(name = "sector_id")
+//    private int sectorID;
+
+    @ManyToOne
+    @JoinColumn(name = "sector_id")
+    @JsonIgnore
+    SectorLookup sectorLookup;
+
+
+    @ManyToOne
+    @JoinColumn(name = "subsector_id", insertable = false, updatable = false)
+    @JsonIgnore
+    SubsectorLookup subSectorLookup;
+
+    @OneToOne
+    @PrimaryKeyJoinColumn
+    @JsonIgnore
+            //n+1 problem with Hibernate
+    Stock stock;
 
     @Column(name = "subsector_id")
     private int subSectorID;
@@ -38,12 +54,50 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
         this.tickerSymbol = tickerSymbol;
     }
 
-    public int getSectorID() {
-        return sectorID;
+    public SectorLookup getSectorLookup() {
+        return sectorLookup;
     }
 
-    public void setSectorID(int sectorID) {
-        this.sectorID = sectorID;
+    public void setSectorLookup(SectorLookup sectorLookup) {
+        this.sectorLookup = sectorLookup;
+    }
+
+    /**
+     * Custome getter method to simulate a Join sectorName instance variable is not present,
+     * but this getter method makes Jackson library generate it on the JSON side.
+     * @return
+     */
+    public String getSectorName(){
+        return this.sectorLookup != null ? this.sectorLookup.getSectorName() : null;
+    }
+
+    public String getSubSectorName(){
+        return this.subSectorLookup != null ? this.subSectorLookup.getSubSectorName() : null;
+    }
+
+    public String getTickerName(){
+        return this.stock != null ? this.stock.getTickerName() : null;
+    }
+
+    //    public int getSectorID() {
+//        return sectorID;
+//    }
+//
+//    public void setSectorID(int sectorID) {
+//        this.sectorID = sectorID;
+//    }
+
+//    public String getRandomJunk(){
+//        return this.sectorLookup.getSectorName() + (this.sectorLookup.getSectorID());
+//    }
+
+
+    public Stock getStock() {
+        return stock;
+    }
+
+    public void setStock(Stock stock) {
+        this.stock = stock;
     }
 
     public int getSubSectorID() {
@@ -52,6 +106,14 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
 
     public void setSubSectorID(int subSectorID) {
         this.subSectorID = subSectorID;
+    }
+
+    public SubsectorLookup getSubSectorLookup() {
+        return subSectorLookup;
+    }
+
+    public void setSubSectorLookup(SubsectorLookup subSectorLookup) {
+        this.subSectorLookup = subSectorLookup;
     }
 
     public BigDecimal getMarketCap() {
@@ -74,7 +136,7 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
     public String toString() {
         return "StockFundamentals{" +
                 "tickerSymbol='" + tickerSymbol + '\'' +
-                ", sectorID=" + sectorID +
+                ", sectorLookup=" + sectorLookup +
                 ", subSectorID=" + subSectorID +
                 ", marketCap=" + marketCap +
                 ", currentRatio=" + currentRatio +
@@ -96,6 +158,7 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
 
     @Override
     public int compareTo(StockFundamentals o) {
-        return this.getTickerSymbol().compareTo(o.getTickerSymbol());
+        return Comparator.comparing(StockFundamentals::getTickerSymbol, Comparator.nullsLast(String::compareTo))
+                .compare(this, o);
     }
 }
