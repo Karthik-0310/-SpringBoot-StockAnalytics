@@ -7,7 +7,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "subsector_lookup", schema = "endeavour")
-public class SubsectorLookup {
+public class SubSector {
 
     @Column(name = "subsector_id")
     @Id
@@ -19,7 +19,7 @@ public class SubsectorLookup {
     @ManyToOne
     @JsonIgnore
     @JoinColumn(name = "sector_id")
-    SectorLookup sectorLookup;
+    Sector sector;
 
     public int getSubSectorID() {
         return subSectorID;
@@ -37,18 +37,18 @@ public class SubsectorLookup {
         this.subSectorName = subSectorName;
     }
 
-    public SectorLookup getSectorLookup() {
-        return sectorLookup;
+    public Sector getSector() {
+        return sector;
     }
 
-    public void setSectorLookup(SectorLookup sectorLookup) {
-        this.sectorLookup = sectorLookup;
+    public void setSector(Sector sector) {
+        this.sector = sector;
     }
 
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        SubsectorLookup that = (SubsectorLookup) o;
+        SubSector that = (SubSector) o;
         return subSectorID == that.subSectorID;
     }
 
@@ -59,10 +59,10 @@ public class SubsectorLookup {
 
     @Override
     public String toString() {
-        return "SubsectorLookup{" +
+        return "SubSector{" +
                 "subSectorID=" + subSectorID +
                 ", subSectorName='" + subSectorName + '\'' +
-                ", sectorLookup=" + sectorLookup +
+                ", sector=" + sector +
                 '}';
     }
 }

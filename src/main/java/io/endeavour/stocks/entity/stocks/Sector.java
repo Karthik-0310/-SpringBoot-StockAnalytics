@@ -7,7 +7,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "sector_lookup", schema = "endeavour")
-public class SectorLookup {
+public class Sector {
 
     @Column(name = "sector_id")
     @Id
@@ -16,14 +16,14 @@ public class SectorLookup {
     @Column(name = "sector_name")
     private String sectorName;
 
-    @OneToMany(mappedBy = "sectorLookup", fetch = FetchType.EAGER)
-    List<SubsectorLookup> subSectorList;
+    @OneToMany(mappedBy = "sector", fetch = FetchType.EAGER)
+    List<SubSector> subSectorList;
 
-    public List<SubsectorLookup> getSubSectorList() {
+    public List<SubSector> getSubSectorList() {
         return subSectorList;
     }
 
-    public void setSubSectorList(List<SubsectorLookup> subSectorList) {
+    public void setSubSectorList(List<SubSector> subSectorList) {
         this.subSectorList = subSectorList;
     }
 
@@ -46,7 +46,7 @@ public class SectorLookup {
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        SectorLookup that = (SectorLookup) o;
+        Sector that = (Sector) o;
         return sectorID == that.sectorID;
     }
 
@@ -57,7 +57,7 @@ public class SectorLookup {
 
     @Override
     public String toString() {
-        return "Sector_Lookup{" +
+        return "Sector{" +
                 "sectorID=" + sectorID +
                 ", sectorName='" + sectorName + '\'' +
                 '}';

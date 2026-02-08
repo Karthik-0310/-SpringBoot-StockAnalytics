@@ -1,15 +1,14 @@
 package io.endeavour.stocks.controller;
 
-import io.endeavour.stocks.entity.stocks.SectorLookup;
+import io.endeavour.stocks.entity.stocks.Sector;
 import io.endeavour.stocks.entity.stocks.StockFundamentals;
-import io.endeavour.stocks.entity.stocks.SubsectorLookup;
+import io.endeavour.stocks.entity.stocks.StocksPriceHistory;
+import io.endeavour.stocks.entity.stocks.SubSector;
 import io.endeavour.stocks.request.PriceHistoryRequestVO;
+import io.endeavour.stocks.request.SpecificPriceHistoryRequestVO;
 import io.endeavour.stocks.service.MarketAnalyticsService;
-import io.endeavour.stocks.vo.CompanyLocationsVO;
-import io.endeavour.stocks.vo.StockFundamentalsWithNamesVO;
-import io.endeavour.stocks.vo.StockPriceHistoryVO;
+import io.endeavour.stocks.vo.*;
 
-import io.endeavour.stocks.vo.StocksLookupVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -123,19 +122,34 @@ public class StocksController {
 
 
     @GetMapping(value = "/getAllSectors")
-    public List<SectorLookup> getAllSectors(){
+    public List<Sector> getAllSectors(){
         return marketAnalyticsService.getAllSectorsList();
     }
 
 
     @GetMapping(value = "/getAllSubsectors")
-    public List<SubsectorLookup> getAllSubSectors(){
+    public List<SubSector> getAllSubSectors(){
         return marketAnalyticsService.getAllSubSectors();
     }
 
 
+//    Using JPA, get all Stock Fundamental records for a given sectorID
+    @GetMapping(value = "/getStockFundamentalsForSector/{sectorID}")
+    public List<StockFundamentals> getStockFundamentalsForSector(@PathVariable(value = "sectorID") int sectorID){
+        return marketAnalyticsService.getStockFundamentalsForSector(sectorID);
+    }
 
+    @PostMapping(value = "/getSpecificStockPriceHistory")
+    public ResponseEntity<StocksPriceHistory> getSpecificStockPriceHistory(@RequestBody SpecificPriceHistoryRequestVO requestVO){
+       return ResponseEntity.of(
+               marketAnalyticsService.getSpecificStockPriceHistory(requestVO.getTickerSymbol(), requestVO.getTradingDate()));
+    }
 
+    //For every sector, get the top Stock by market Cap
+    @GetMapping(value = "/getTopStockForEachSector")
+    public List<TopStockBySectorVO> getTopStockForEachSector(){
+        return marketAnalyticsService.getTopStockForEachSector();
+    }
 
 
     /**

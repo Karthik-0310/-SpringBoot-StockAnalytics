@@ -1,12 +1,11 @@
 package io.endeavour.stocks.service;
 
 import io.endeavour.stocks.dao.*;
-import io.endeavour.stocks.entity.stocks.SectorLookup;
-import io.endeavour.stocks.entity.stocks.StockFundamentals;
-import io.endeavour.stocks.entity.stocks.SubsectorLookup;
-import io.endeavour.stocks.repository.stocks.SectorLookupRepository;
+import io.endeavour.stocks.entity.stocks.*;
+import io.endeavour.stocks.repository.stocks.SectorRepository;
 import io.endeavour.stocks.repository.stocks.StockFundamentalsRepository;
-import io.endeavour.stocks.repository.stocks.SubSectorLookupRepository;
+import io.endeavour.stocks.repository.stocks.StocksPriceHistoryRepository;
+import io.endeavour.stocks.repository.stocks.SubSectorRepository;
 import io.endeavour.stocks.vo.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,19 +23,19 @@ public class MarketAnalyticsService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MarketAnalyticsService.class);
     private final PriceHistoryDAO priceHistoryDAO;
     private final StockFundamentalsDAO stockFundamentalsDAO;
+    private final StockFundamentalsRepository stockFundamentalsRepository;
     private final CompanyLocationsDAO companyLocationsDAO;
     private final StockLookupDAO stockLookupDAO;
     private final HighestVolumeDAO highestVolumeDAO;
     private final CityPriceSummaryDAO cityPriceSummaryDAO;
     private final TopGainerDAO topGainerDAO;
-    private final SectorLookupRepository sectorLookupRepository;
-    private final SubSectorLookupRepository subSectorLookupRepository;
+    private final SectorRepository sectorRepository;
+    private final SubSectorRepository subSectorRepository;
+    private final StocksPriceHistoryRepository stocksPriceHistoryRepository;
 
-    StockFundamentalsRepository stockFundamentalsRepository;
 
     @Autowired // Constructor Autowiring
-    public MarketAnalyticsService(PriceHistoryDAO priceHistoryDAO,
-                                  StockFundamentalsDAO stockFundamentalsDAO, CompanyLocationsDAO companyLocationsDAO, StockLookupDAO stockLookupDAO, HighestVolumeDAO highestVolumeDAO, CityPriceSummaryDAO cityPriceSummaryDAO, TopGainerDAO topGainerDAO, StockFundamentalsRepository stockFundamentalsRepository, SectorLookupRepository sectorLookupRepository, SubSectorLookupRepository subSectorLookupRepository) {
+    public MarketAnalyticsService(PriceHistoryDAO priceHistoryDAO, StockFundamentalsDAO stockFundamentalsDAO, CompanyLocationsDAO companyLocationsDAO, StockLookupDAO stockLookupDAO, HighestVolumeDAO highestVolumeDAO, CityPriceSummaryDAO cityPriceSummaryDAO, TopGainerDAO topGainerDAO, SectorRepository sectorRepository, SubSectorRepository subSectorRepository, StocksPriceHistoryRepository stocksPriceHistoryRepository, StockFundamentalsRepository stockFundamentalsRepository) {
         this.priceHistoryDAO = priceHistoryDAO;
         this.stockFundamentalsDAO = stockFundamentalsDAO;
         this.companyLocationsDAO = companyLocationsDAO;
@@ -44,10 +43,14 @@ public class MarketAnalyticsService {
         this.highestVolumeDAO = highestVolumeDAO;
         this.cityPriceSummaryDAO = cityPriceSummaryDAO;
         this.topGainerDAO = topGainerDAO;
+        this.sectorRepository = sectorRepository;
+        this.subSectorRepository = subSectorRepository;
+        this.stocksPriceHistoryRepository = stocksPriceHistoryRepository;
         this.stockFundamentalsRepository = stockFundamentalsRepository;
-        this.sectorLookupRepository = sectorLookupRepository;
-        this.subSectorLookupRepository = subSectorLookupRepository;
     }
+
+
+
 
     // Change from LocalDate tradingDate to fromDate and toDate
     public List<StockPriceHistoryVO> getSingleStockPriceHistory(String tickerSymbol, LocalDate fromDate, LocalDate toDate, Optional<String> sortColumn, Optional<String> sortOrder) {
@@ -122,17 +125,34 @@ public class MarketAnalyticsService {
     }
 
     //Method to get all sectors list
-    public List<SectorLookup> getAllSectorsList(){
-        return sectorLookupRepository.findAll();
+    public List<Sector> getAllSectorsList(){
+        return sectorRepository.findAll();
     }
 
     //Method to get all subSectors List
-    public List<SubsectorLookup> getAllSubSectors(){
-        return subSectorLookupRepository.findAll();
+    public List<SubSector> getAllSubSectors(){
+        return subSectorRepository.findAll();
     }
 
 
+    public List<StockFundamentals> getStockFundamentalsForSector(int sectorID) {
+        return stockFundamentalsRepository.findBySector_SectorID(sectorID);
+    }
 
+    public Optional<StocksPriceHistory> getSpecificStockPriceHistory(String tickerSymbol, LocalDate tradingDate) {
 
+        StocksPriceHistoryPK priceHistoryPK = new StocksPriceHistoryPK();
+        priceHistoryPK.setTickerSymbol(tickerSymbol);
+        priceHistoryPK.setTradingDate(tradingDate);
 
+        return stocksPriceHistoryRepository.findById(priceHistoryPK);
+    }
+
+    public List<TopStockBySectorVO> getTopStockForEachSector() {
+        List<TopStockBySectorVO> topStockForEachSector = stockFundamentalsRepository.getTopStockForEachSector();
+        List<TopStockBySectorVO> sortedTopStockSectorList = topStockForEachSector.stream()
+                .sorted(Comparator.comparing(TopStockBySectorVO::getSectorName))
+                .toList();
+        return sortedTopStockSectorList;
+    }
 }

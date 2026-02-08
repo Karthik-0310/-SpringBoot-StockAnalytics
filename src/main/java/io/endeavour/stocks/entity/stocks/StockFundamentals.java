@@ -1,6 +1,7 @@
 package io.endeavour.stocks.entity.stocks;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.endeavour.stocks.vo.TopStockBySectorVO;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -8,10 +9,47 @@ import java.util.Comparator;
 import java.util.Objects;
 
 /**
- * This calss maps to the stock Fundamentals Table in the Database
+ * This class maps to the stock Fundamentals Table in the Database
  */
 @Entity
 @Table(name = "stock_fundamentals", schema = "endeavour")
+// This Annotation gives a name identifier to the query, contains the actual SQL query and a reference to a RowMapper equivalent
+@NamedNativeQuery(name = "StockFundamentals.TopStockBySector", query = """
+    with sector_toprank as (
+        select
+            sf.ticker_symbol,
+            sl2.ticker_name,
+            sf.market_cap,
+            sf.sector_id,
+            sl.sector_name,
+            rank() over (partition by sf.sector_id order by sf.market_cap desc) as sector_top_rank
+        from
+            endeavour.stock_fundamentals sf
+            join endeavour.sector_lookup sl on sf.sector_id = sl.sector_id
+            join endeavour.stocks_lookup sl2 on sf.ticker_symbol = sl2.ticker_symbol
+    )
+    select
+        st.sector_id,
+        st.sector_name,
+        st.ticker_symbol,
+        st.ticker_name,
+        st.market_cap
+    from
+        sector_toprank st
+    where
+        st.sector_top_rank = 1
+""", resultSetMapping = "StockFundamentals.TopStockBySector")
+// This annotation defines how to map row from the previous query to a particular VO object using its construction.
+//Horrible syntactic equivalent of a RowMapper
+@SqlResultSetMapping(name = "StockFundamentals.TopStockBySector",
+                     classes = @ConstructorResult(targetClass = TopStockBySectorVO.class,
+                                                  columns = {
+                                                            @ColumnResult(name = "sector_id", type =  Integer.class),
+                                                            @ColumnResult(name = "sector_name", type = String.class),
+                                                            @ColumnResult(name = "ticker_symbol", type = String.class),
+                                                            @ColumnResult(name = "ticker_name", type = String.class),
+                                                            @ColumnResult(name = "market_cap", type = BigDecimal.class)
+                                                    }))
 public class StockFundamentals implements Comparable<StockFundamentals> {
     @Column(name = "ticker_symbol")
     @Id //Added because ticker_symbol is the primary key for this table
@@ -23,13 +61,13 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
     @ManyToOne
     @JoinColumn(name = "sector_id")
     @JsonIgnore
-    SectorLookup sectorLookup;
+    Sector sector;
 
 
     @ManyToOne
     @JoinColumn(name = "subsector_id", insertable = false, updatable = false)
     @JsonIgnore
-    SubsectorLookup subSectorLookup;
+    SubSector subSector;
 
     @OneToOne
     @PrimaryKeyJoinColumn
@@ -54,12 +92,12 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
         this.tickerSymbol = tickerSymbol;
     }
 
-    public SectorLookup getSectorLookup() {
-        return sectorLookup;
+    public Sector getSector() {
+        return sector;
     }
 
-    public void setSectorLookup(SectorLookup sectorLookup) {
-        this.sectorLookup = sectorLookup;
+    public void setSector(Sector sector) {
+        this.sector = sector;
     }
 
     /**
@@ -68,11 +106,11 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
      * @return
      */
     public String getSectorName(){
-        return this.sectorLookup != null ? this.sectorLookup.getSectorName() : null;
+        return this.sector != null ? this.sector.getSectorName() : null;
     }
 
     public String getSubSectorName(){
-        return this.subSectorLookup != null ? this.subSectorLookup.getSubSectorName() : null;
+        return this.subSector != null ? this.subSector.getSubSectorName() : null;
     }
 
     public String getTickerName(){
@@ -108,12 +146,12 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
         this.subSectorID = subSectorID;
     }
 
-    public SubsectorLookup getSubSectorLookup() {
-        return subSectorLookup;
+    public SubSector getSubSector() {
+        return subSector;
     }
 
-    public void setSubSectorLookup(SubsectorLookup subSectorLookup) {
-        this.subSectorLookup = subSectorLookup;
+    public void setSubSector(SubSector subSector) {
+        this.subSector = subSector;
     }
 
     public BigDecimal getMarketCap() {
@@ -136,7 +174,7 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
     public String toString() {
         return "StockFundamentals{" +
                 "tickerSymbol='" + tickerSymbol + '\'' +
-                ", sectorLookup=" + sectorLookup +
+                ", sector=" + sector +
                 ", subSectorID=" + subSectorID +
                 ", marketCap=" + marketCap +
                 ", currentRatio=" + currentRatio +
