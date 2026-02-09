@@ -5,6 +5,7 @@ import io.endeavour.stocks.vo.TopStockBySectorVO;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -28,5 +29,49 @@ public interface StockFundamentalsRepository extends JpaRepository<StockFundamen
     @Query(name = "StockFundamentals.TopThreeStocksBySector", nativeQuery = true)
     List<TopStockBySectorVO> getTopThreeStocksPerSector();
 
+    @Query(nativeQuery = true, value = """
+    select
+        *
+    from
+         endeavour.stock_fundamentals sf
+    where
+         sf.market_cap is not null
+     order by 
+         sf.market_cap desc
+    limit :limitValue
+    
+""")
+
+
+
+    List<StockFundamentals> getTopNStocksSQL(@Param(value = "limitValue") int num);
+
+//    @Query(value = """
+//        select
+//            sf
+//        from
+//            StockFundamentals sf
+//        where
+//            sf.currentRatio is not null
+//        order by
+//            sf.currentRatio desc
+//        """)
+//
+//
+//    @EntityGraph(attributePaths = {"stock", "sector", "subSector"}) // Solves the n+1 problem by doing a left join
+
+        @Query("""
+            select sf
+            from StockFundamentals sf
+                left join fetch sf.sector
+                left join fetch sf.subSector
+                left join fetch sf.stock
+            where 
+                   sf.currentRatio is not null
+            order by 
+                    sf.currentRatio desc
+        """)
+
+    List<StockFundamentals> getNotNullCurrentRatioStocks();
 
 }

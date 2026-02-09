@@ -1,9 +1,8 @@
 package io.endeavour.stocks.controller;
 
-import io.endeavour.stocks.entity.stocks.Sector;
-import io.endeavour.stocks.entity.stocks.StockFundamentals;
-import io.endeavour.stocks.entity.stocks.StocksPriceHistory;
-import io.endeavour.stocks.entity.stocks.SubSector;
+import io.endeavour.stocks.entity.stocks.*;
+import io.endeavour.stocks.repository.stocks.StockFundamentalsRepository;
+import io.endeavour.stocks.request.FundamentalPriceHistoryRequestVO;
 import io.endeavour.stocks.request.PriceHistoryRequestVO;
 import io.endeavour.stocks.request.SpecificPriceHistoryRequestVO;
 import io.endeavour.stocks.service.MarketAnalyticsService;
@@ -32,7 +31,8 @@ public class StocksController {
 
     @Autowired
     private MarketAnalyticsService marketAnalyticsService;
-
+    @Autowired
+    private StockFundamentalsRepository stockFundamentalsRepository;
 
 
     @GetMapping(value = "/getSingleStockPriceHistory/{tickerSymbol}")
@@ -157,6 +157,41 @@ public class StocksController {
         return marketAnalyticsService.getTopThreeStocksPerSector();
     }
 
+    @PostMapping(value = "/getFundamentalPriceHistory")
+    public FundamentalVO getFundamentalPriceHistory(
+            @RequestBody FundamentalPriceHistoryRequestVO req
+    ) {
+        return marketAnalyticsService.getFundamentalPriceHistory(
+                req.getTickerSymbol(),
+                req.getFromDate(),
+                req.getToDate()
+        );
+    }
+
+    //API to get Top N stocks
+    @GetMapping(value = "/getTopNStocksUsingNativeSQL/{limit}")
+    public List<StockFundamentals> getTopNStocksUsingNativeSQL(@PathVariable(value = "limit") int num){
+       return marketAnalyticsService.getTopNStocksUsingNativeSQL(num);
+
+    }
+
+    //API to get Top N stocks using JPQL
+    @GetMapping(value = "/getTopNStocksUsingJPQL/{limit}")
+    public List<StockFundamentals> getTopNStocksUsingJPQL(@PathVariable(value = "limit") int num){
+        return marketAnalyticsService.getTopNStocksUsingJPQL(num);
+
+    }
+
+    //API to get Top N stocks using Criteria API
+    @GetMapping(value = "/getTopNStocksUsingCriteriaAPI/{limit}")
+    public List<StockFundamentals> getTopNStocksUsingCriteriaAPI(@PathVariable(value = "limit") int num){
+        return marketAnalyticsService.getTopNStocksUsingCriteriaAPI(num);
+
+    }
+    @GetMapping(value = "/getNotNullCurrentRatioStocks")
+    public List<StockFundamentals> getNotNullCurrentRatioStocks(){
+       return marketAnalyticsService.getNotNullCurrentRatioStocks();
+    }
 
     /**
      * This Execption handler method that captures 2 kinds of exceptions thrown anywhere in the code

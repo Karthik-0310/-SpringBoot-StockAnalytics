@@ -155,7 +155,7 @@ public class MarketAnalyticsService {
         return sortedTopStockSectorList;
     }
 
-    // Top 3 stocks by market cap for each sector of the economy
+    // Top 3 stocks by market cap for each sector of the economy *** (IMPORTANT) ***
     public List<SectorTopStocksVO> getTopThreeStocksPerSector(){
         List<TopStockBySectorVO> flat = stockFundamentalsRepository.getTopThreeStocksPerSector();
 
@@ -186,4 +186,51 @@ public class MarketAnalyticsService {
     }
 
 
+    public FundamentalVO getFundamentalPriceHistory(String tickerSymbol, LocalDate fromDate, LocalDate toDate) {
+        List<FundamentalsPriceHistoryVO>  fundamentalPriceHistoryList = stocksPriceHistoryRepository.getFundamentalPriceHistory(fromDate, toDate, tickerSymbol);
+        FundamentalVO fundamentalVO = new FundamentalVO();
+
+        //List that contains the trading history for the given stock
+        List<TradingHistoryVO> tradingHistoryVOList = new ArrayList<>();
+
+        //For each  iteration of original list, set Fundamental records into the main Fundamentals object and construct
+        //a TradingHistoryVO object a
+        fundamentalPriceHistoryList.forEach(eachPriceHistoryRecord -> {
+            fundamentalVO.setTickerSymbol(eachPriceHistoryRecord.getTickerSymbol());
+            fundamentalVO.setTickerName(eachPriceHistoryRecord.getTickerName());
+            fundamentalVO.setMarketCap(eachPriceHistoryRecord.getMarketCap());
+            fundamentalVO.setCurrentRatio(eachPriceHistoryRecord.getCurrentRatio());
+
+            //Each iteration of this list is a trading history list
+            TradingHistoryVO tradingHistoryVO = new TradingHistoryVO();
+            tradingHistoryVO.setTradingDate(eachPriceHistoryRecord.getTradingDate());
+            tradingHistoryVO.setOpenPrice(eachPriceHistoryRecord.getOpenPrice());
+            tradingHistoryVO.setClosePrice(eachPriceHistoryRecord.getClosePrice());
+            tradingHistoryVO.setHighPrice(eachPriceHistoryRecord.getHighPrice());
+            tradingHistoryVO.setLowPrice(eachPriceHistoryRecord.getLowPrice());
+            tradingHistoryVOList.add(tradingHistoryVO);
+
+        });
+           fundamentalVO.setTradingHistory(tradingHistoryVOList);
+           return fundamentalVO;
+    }
+
+    //Method to get Top N stocks
+    public List<StockFundamentals> getTopNStocksUsingNativeSQL(int num) {
+        return stockFundamentalsRepository.getTopNStocksSQL(num);
+    }
+
+    //Method to get Top N stocks using JPQL
+    public List<StockFundamentals> getTopNStocksUsingJPQL(int num) {
+        return stockFundamentalsDAO.getTopNStocksJPQL(num);
+    }
+
+    public List<StockFundamentals> getTopNStocksUsingCriteriaAPI(int num) {
+        return stockFundamentalsDAO.getTopNStocksCriteriaAPI(num);
+    }
+
+
+    public List<StockFundamentals> getNotNullCurrentRatioStocks(){
+        return stockFundamentalsRepository.getNotNullCurrentRatioStocks();
+    }
 }
