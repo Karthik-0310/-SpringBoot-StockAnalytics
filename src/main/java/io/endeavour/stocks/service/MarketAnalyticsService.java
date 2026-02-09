@@ -13,9 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class MarketAnalyticsService {
@@ -155,4 +154,36 @@ public class MarketAnalyticsService {
                 .toList();
         return sortedTopStockSectorList;
     }
+
+    // Top 3 stocks by market cap for each sector of the economy
+    public List<SectorTopStocksVO> getTopThreeStocksPerSector(){
+        List<TopStockBySectorVO> flat = stockFundamentalsRepository.getTopThreeStocksPerSector();
+
+        Map<Integer, List<TopStockBySectorVO>> grouped =
+                flat.stream().collect(Collectors.groupingBy(TopStockBySectorVO::getSectorID));
+
+        List<SectorTopStocksVO> result = new ArrayList<>();
+
+        for (List<TopStockBySectorVO> rows : grouped.values()) {
+            SectorTopStocksVO sector = new SectorTopStocksVO();
+            sector.setSectorID(rows.get(0).getSectorID());
+            sector.setSectorName(rows.get(0).getSectorName());
+
+            List<TopStockItemVO> items = new ArrayList<>();
+            for (TopStockBySectorVO r : rows) {
+                TopStockItemVO item = new TopStockItemVO();
+                item.setTickerSymbol(r.getTickerSymbol());
+                item.setTickerName(r.getTickerName());
+                item.setMarketCap(r.getMarketCap());
+                items.add(item);
+            }
+
+            sector.setTopStocks(items);
+            result.add(sector);
+        }
+
+        return result;
+    }
+
+
 }

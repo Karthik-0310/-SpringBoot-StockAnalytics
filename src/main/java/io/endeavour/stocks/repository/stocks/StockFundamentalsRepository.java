@@ -24,5 +24,9 @@ public interface StockFundamentalsRepository extends JpaRepository<StockFundamen
     @Query(name = "StockFundamentals.TopStockBySector", nativeQuery = true)
     List<TopStockBySectorVO> getTopStockForEachSector();
 
+    //JPA Scaler query to get Top 3 Stocks per sector
+    @Query(name = "StockFundamentals.TopThreeStocksBySector", nativeQuery = true)
+    List<TopStockBySectorVO> getTopThreeStocksPerSector();
+
 
 }

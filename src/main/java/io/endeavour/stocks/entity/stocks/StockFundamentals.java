@@ -13,6 +13,7 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "stock_fundamentals", schema = "endeavour")
+
 // This Annotation gives a name identifier to the query, contains the actual SQL query and a reference to a RowMapper equivalent
 @NamedNativeQuery(name = "StockFundamentals.TopStockBySector", query = """
     with sector_toprank as (
@@ -50,6 +51,46 @@ import java.util.Objects;
                                                             @ColumnResult(name = "ticker_name", type = String.class),
                                                             @ColumnResult(name = "market_cap", type = BigDecimal.class)
                                                     }))
+
+@NamedNativeQuery(name = "StockFundamentals.TopThreeStocksBySector", query = """
+   with sector_toprank as (
+           select
+               sf.ticker_symbol,
+               sl2.ticker_name,
+               sf.market_cap,
+               sf.sector_id,
+               sl.sector_name,
+               rank() over (partition by sf.sector_id order by sf.market_cap desc) as sector_top_rank
+           from
+               endeavour.stock_fundamentals sf
+               join endeavour.sector_lookup sl on sf.sector_id = sl.sector_id
+               join endeavour.stocks_lookup sl2 on sf.ticker_symbol = sl2.ticker_symbol
+       )
+       select
+           st.sector_id,
+           st.sector_name,
+           st.ticker_symbol,
+           st.ticker_name,
+           st.market_cap
+       from
+           sector_toprank st
+       where
+           st.sector_top_rank < 4
+       order by
+           st.sector_id,
+           st.sector_top_rank
+""", resultSetMapping = "StockFundamentals.TopThreeStocksBySector")
+// This annotation defines how to map row from the previous query to a particular VO object using its construction.
+//Horrible syntactic equivalent of a RowMapper
+@SqlResultSetMapping(name = "StockFundamentals.TopThreeStocksBySector",
+        classes = @ConstructorResult(targetClass = TopStockBySectorVO.class,
+                columns = {
+                        @ColumnResult(name = "sector_id", type =  Integer.class),
+                        @ColumnResult(name = "sector_name", type = String.class),
+                        @ColumnResult(name = "ticker_symbol", type = String.class),
+                        @ColumnResult(name = "ticker_name", type = String.class),
+                        @ColumnResult(name = "market_cap", type = BigDecimal.class)
+                }))
 public class StockFundamentals implements Comparable<StockFundamentals> {
     @Column(name = "ticker_symbol")
     @Id //Added because ticker_symbol is the primary key for this table

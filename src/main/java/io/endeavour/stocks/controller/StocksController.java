@@ -151,12 +151,18 @@ public class StocksController {
         return marketAnalyticsService.getTopStockForEachSector();
     }
 
+    // Write an API that gives the Top 3 stocks by market cap for each sector of the economy
+    @GetMapping(value = "/getTopThreeStocksPerSector")
+    public List<SectorTopStocksVO> getTopThreeStocksPerSector(){
+        return marketAnalyticsService.getTopThreeStocksPerSector();
+    }
+
 
     /**
      * This Execption handler method that captures 2 kinds of exceptions thrown anywhere in the code
      * In this example, IllegalStateException and NullPointerException are captured and a
      * Http Status code 400 for Bad Request is sent back
-     * @param e
+     * @param
      * @return
      */
     @ExceptionHandler({IllegalStateException.class, NullPointerException.class})
