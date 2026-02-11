@@ -1,5 +1,8 @@
 package io.endeavour.stocks.request;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
@@ -7,11 +10,17 @@ import java.util.Objects;
 
 public class FundamentalPriceHistoryRequestVO {
 
+    @NotNull(message = "Ticekr Symbol is mandatory and cannot be null")
+    @NotBlank(message = "Ticker Symbol is mandatory and cannot be blank")
     private String tickerSymbol;
 
+    @NotNull(message = "From date is mandatory and cannot be null")
+    @Past(message = "From date cannot be current date or in the future")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate fromDate;
 
+    @NotNull(message = "To date is mandatory and cannot be null")
+    @Past(message = "To date cannot be current date or in the future")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate toDate;
 

@@ -6,14 +6,18 @@ import io.endeavour.stocks.request.FundamentalPriceHistoryRequestVO;
 import io.endeavour.stocks.request.PriceHistoryRequestVO;
 import io.endeavour.stocks.request.SpecificPriceHistoryRequestVO;
 import io.endeavour.stocks.service.MarketAnalyticsService;
+import io.endeavour.stocks.validation.PriceHistoryValidator;
+import io.endeavour.stocks.validation.SpecificPriceHistoryValidator;
 import io.endeavour.stocks.vo.*;
 
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -31,8 +35,37 @@ public class StocksController {
 
     @Autowired
     private MarketAnalyticsService marketAnalyticsService;
+
     @Autowired
     private StockFundamentalsRepository stockFundamentalsRepository;
+
+    @Autowired
+    PriceHistoryValidator priceHistoryValidator;
+
+    @Autowired
+    SpecificPriceHistoryValidator specificPriceHistoryValidator;
+
+
+
+    /**
+     * This is opening up layer 2 for @Valid Request Vo's "priceHistoryRequestVO" and "fundamentalPriceHistoryRequestVO" and the corresponding endpoints
+     * @param binder
+     */
+    @InitBinder(value = {"priceHistoryRequestVO", "fundamentalPriceHistoryRequestVO"})
+    protected void bindValidator(WebDataBinder binder){
+        binder.addValidators(priceHistoryValidator);
+    }
+
+    /**
+     * his is opening up layer 2 for @Valid Request Vo's "specificPriceHistoryRequestVO" and the corresponding endpoints
+     * @param binder
+     */
+    @InitBinder(value = {"specificPriceHistoryRequestVO"})
+    protected void anotherBinder(WebDataBinder binder){
+        binder.addValidators(specificPriceHistoryValidator);
+    }
+
+
 
 
     @GetMapping(value = "/getSingleStockPriceHistory/{tickerSymbol}")
@@ -70,7 +103,7 @@ public class StocksController {
      * @return
      */
     @PostMapping(value = "/getMultipleStockPriceHistory")
-    public List<StockPriceHistoryVO> getMultiplePriceHistory(@RequestBody PriceHistoryRequestVO priceHistoryRequestVO){
+    public List<StockPriceHistoryVO> getMultiplePriceHistory(@Valid @RequestBody PriceHistoryRequestVO priceHistoryRequestVO){
         LOGGER.info("Input List of tickers: {}, fromDate : {}, toDate : {}",
                 priceHistoryRequestVO.getTickersList(), priceHistoryRequestVO.getFromDate(), priceHistoryRequestVO.getToDate());
         System.out.println("Input List of tickers: " + priceHistoryRequestVO.getTickersList()+
@@ -140,9 +173,9 @@ public class StocksController {
     }
 
     @PostMapping(value = "/getSpecificStockPriceHistory")
-    public ResponseEntity<StocksPriceHistory> getSpecificStockPriceHistory(@RequestBody SpecificPriceHistoryRequestVO requestVO){
+    public ResponseEntity<StocksPriceHistory> getSpecificStockPriceHistory(@Valid @RequestBody SpecificPriceHistoryRequestVO specificPriceHistoryRequestVO){
        return ResponseEntity.of(
-               marketAnalyticsService.getSpecificStockPriceHistory(requestVO.getTickerSymbol(), requestVO.getTradingDate()));
+               marketAnalyticsService.getSpecificStockPriceHistory(specificPriceHistoryRequestVO.getTickerSymbol(), specificPriceHistoryRequestVO.getTradingDate()));
     }
 
     //For every sector, get the top Stock by market Cap
@@ -158,13 +191,13 @@ public class StocksController {
     }
 
     @PostMapping(value = "/getFundamentalPriceHistory")
-    public FundamentalVO getFundamentalPriceHistory(
-            @RequestBody FundamentalPriceHistoryRequestVO req
+    public FundamentalVO getFundamentalPriceHistory(@Valid
+            @RequestBody FundamentalPriceHistoryRequestVO fundamentalPriceHistoryRequestVO
     ) {
         return marketAnalyticsService.getFundamentalPriceHistory(
-                req.getTickerSymbol(),
-                req.getFromDate(),
-                req.getToDate()
+                fundamentalPriceHistoryRequestVO.getTickerSymbol(),
+                fundamentalPriceHistoryRequestVO.getFromDate(),
+                fundamentalPriceHistoryRequestVO.getToDate()
         );
     }
 

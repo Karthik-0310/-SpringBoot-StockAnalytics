@@ -18,4 +18,12 @@ public interface StocksPriceHistoryRepository extends JpaRepository<StocksPriceH
                                                                 @Param(value = "toDate") LocalDate toDate,
                                                                 @Param(value = "tickerSymbol") String tickerSymbol);
 
+    @Query(value = """
+    select 
+        max(sph.tradingDate)
+    from
+        StocksPriceHistory sph
+""")
+    public LocalDate getMaxTradingDate_tradingDate();
+
 }
