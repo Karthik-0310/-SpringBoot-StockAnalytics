@@ -5,9 +5,11 @@ import io.endeavour.stocks.repository.stocks.StockFundamentalsRepository;
 import io.endeavour.stocks.request.FundamentalPriceHistoryRequestVO;
 import io.endeavour.stocks.request.PriceHistoryRequestVO;
 import io.endeavour.stocks.request.SpecificPriceHistoryRequestVO;
+import io.endeavour.stocks.request.TopPerformingStocksRequestVO;
 import io.endeavour.stocks.service.MarketAnalyticsService;
 import io.endeavour.stocks.validation.PriceHistoryValidator;
 import io.endeavour.stocks.validation.SpecificPriceHistoryValidator;
+import io.endeavour.stocks.validation.TopPerformingStocksValidator;
 import io.endeavour.stocks.vo.*;
 
 import jakarta.validation.Valid;
@@ -45,7 +47,10 @@ public class StocksController {
     @Autowired
     SpecificPriceHistoryValidator specificPriceHistoryValidator;
 
-
+    @Autowired
+    TopPerformingStocksRequestVO topPerformingStocksRequestVO;
+    @Autowired
+    private TopPerformingStocksValidator topPerformingStocksValidator;
 
     /**
      * This is opening up layer 2 for @Valid Request Vo's "priceHistoryRequestVO" and "fundamentalPriceHistoryRequestVO" and the corresponding endpoints
@@ -66,6 +71,14 @@ public class StocksController {
     }
 
 
+    /**\
+     * Opeaning up layer 2 for topPerformingStocks
+     * @param binder
+     */
+    @InitBinder(value = "topPerformingStocksrequestVO")
+    protected void yetAnotherBinder(WebDataBinder binder){
+        binder.addValidators(topPerformingStocksValidator);
+    }
 
 
     @GetMapping(value = "/getSingleStockPriceHistory/{tickerSymbol}")
@@ -225,6 +238,19 @@ public class StocksController {
     public List<StockFundamentals> getNotNullCurrentRatioStocks(){
        return marketAnalyticsService.getNotNullCurrentRatioStocks();
     }
+
+
+
+    // Method to get List of Top N performing stocks
+    @PostMapping(value = "/getTopNPerformingStocks")
+    public  List<StockFundamentals> getTopNPerformingStocks(@RequestBody @Valid TopPerformingStocksRequestVO topPerformingStocksRequestVO){
+        return marketAnalyticsService.getTopNPerformingStocks(
+                topPerformingStocksRequestVO.getFromDate(),
+                topPerformingStocksRequestVO.getToDate(),
+                topPerformingStocksRequestVO.getLimit()
+        );
+    }
+
 
     /**
      * This Execption handler method that captures 2 kinds of exceptions thrown anywhere in the code

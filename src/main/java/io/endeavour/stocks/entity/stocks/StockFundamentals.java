@@ -125,6 +125,17 @@ public class StockFundamentals implements Comparable<StockFundamentals> {
     @Column(name = "current_ratio")
     private BigDecimal currentRatio;
 
+    @Transient //This field is not tied to any table column or table in tha database
+    private BigDecimal cumulativeReturn;
+
+    public BigDecimal getCumulativeReturn() {
+        return cumulativeReturn;
+    }
+
+    public void setCumulativeReturn(BigDecimal cumulativeReturn) {
+        this.cumulativeReturn = cumulativeReturn;
+    }
+
     public String getTickerSymbol() {
         return tickerSymbol;
     }

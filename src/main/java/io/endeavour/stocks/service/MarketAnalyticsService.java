@@ -2,6 +2,9 @@ package io.endeavour.stocks.service;
 
 import io.endeavour.stocks.dao.*;
 import io.endeavour.stocks.entity.stocks.*;
+import io.endeavour.stocks.remote.StockCalculationsClient;
+import io.endeavour.stocks.remote.vo.CumulativeReturnRequestVO;
+import io.endeavour.stocks.remote.vo.CumulativeReturnResponseVO;
 import io.endeavour.stocks.repository.stocks.SectorRepository;
 import io.endeavour.stocks.repository.stocks.StockFundamentalsRepository;
 import io.endeavour.stocks.repository.stocks.StocksPriceHistoryRepository;
@@ -12,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -31,10 +35,11 @@ public class MarketAnalyticsService {
     private final SectorRepository sectorRepository;
     private final SubSectorRepository subSectorRepository;
     private final StocksPriceHistoryRepository stocksPriceHistoryRepository;
+    private final StockCalculationsClient stockCalculationsClient;
 
 
     @Autowired // Constructor Autowiring
-    public MarketAnalyticsService(PriceHistoryDAO priceHistoryDAO, StockFundamentalsDAO stockFundamentalsDAO, CompanyLocationsDAO companyLocationsDAO, StockLookupDAO stockLookupDAO, HighestVolumeDAO highestVolumeDAO, CityPriceSummaryDAO cityPriceSummaryDAO, TopGainerDAO topGainerDAO, SectorRepository sectorRepository, SubSectorRepository subSectorRepository, StocksPriceHistoryRepository stocksPriceHistoryRepository, StockFundamentalsRepository stockFundamentalsRepository) {
+    public MarketAnalyticsService(PriceHistoryDAO priceHistoryDAO, StockFundamentalsDAO stockFundamentalsDAO, CompanyLocationsDAO companyLocationsDAO, StockLookupDAO stockLookupDAO, HighestVolumeDAO highestVolumeDAO, CityPriceSummaryDAO cityPriceSummaryDAO, TopGainerDAO topGainerDAO, SectorRepository sectorRepository, SubSectorRepository subSectorRepository, StocksPriceHistoryRepository stocksPriceHistoryRepository, StockFundamentalsRepository stockFundamentalsRepository, StockCalculationsClient stockCalculationsClient) {
         this.priceHistoryDAO = priceHistoryDAO;
         this.stockFundamentalsDAO = stockFundamentalsDAO;
         this.companyLocationsDAO = companyLocationsDAO;
@@ -46,8 +51,8 @@ public class MarketAnalyticsService {
         this.subSectorRepository = subSectorRepository;
         this.stocksPriceHistoryRepository = stocksPriceHistoryRepository;
         this.stockFundamentalsRepository = stockFundamentalsRepository;
+        this.stockCalculationsClient = stockCalculationsClient;
     }
-
 
 
 
@@ -233,4 +238,52 @@ public class MarketAnalyticsService {
     public List<StockFundamentals> getNotNullCurrentRatioStocks(){
         return stockFundamentalsRepository.getNotNullCurrentRatioStocks();
     }
+
+
+    /**
+     * Method to getTopNPerformingStocks
+     * @param fromDate
+     * @param toDate
+     * @param num
+     * @return
+     */
+    public List<StockFundamentals> getTopNPerformingStocks(LocalDate fromDate, LocalDate toDate, int num){
+        List<StockFundamentals> allStocksList = stockFundamentalsRepository.findAll();
+
+        List<String> allTickerSymbolsList = allStocksList.stream()
+                .map(StockFundamentals::getTickerSymbol)
+                .toList();
+
+        LOGGER.info("Sent {} of stocks to the Cumulative Return endpoint of the Calculations API", allTickerSymbolsList.size());
+
+        CumulativeReturnRequestVO requestVO = new CumulativeReturnRequestVO();
+        requestVO.setTickers(allTickerSymbolsList);
+
+        List<CumulativeReturnResponseVO> cumulativeReturnList = stockCalculationsClient.getCumulativeReturn(fromDate, toDate, requestVO);
+
+        //Convert above one-one list to a Map
+        Map<String, BigDecimal> cumulativeReturnByTickerMap = cumulativeReturnList.stream()
+                .collect(Collectors.toMap(
+                        CumulativeReturnResponseVO::getTickerSymbol,
+                        CumulativeReturnResponseVO::getCumulativeReturn
+                ));
+
+        LOGGER.info("Received cumulative Return response for {} stocks from the Calculations API", cumulativeReturnList.size());
+
+
+        //For each entry in the AllStocksList, set cumulativeReturn into the Entity object by getting cumulative return value from the earlier map
+        allStocksList.forEach(eachStock -> {
+            eachStock.setCumulativeReturn(cumulativeReturnByTickerMap.get(eachStock.getTickerSymbol()));
+        });
+
+        List<StockFundamentals> finaloutputList = allStocksList.stream()
+                .filter(stockFundamentals -> stockFundamentals.getCumulativeReturn() != null)
+                .sorted(Comparator.comparing(StockFundamentals::getCumulativeReturn).reversed())
+                .limit(num)
+                .toList();
+
+        return finaloutputList;
+    }
+
+
 }
