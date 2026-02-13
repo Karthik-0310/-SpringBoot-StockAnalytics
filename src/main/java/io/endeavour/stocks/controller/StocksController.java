@@ -253,8 +253,8 @@ public class StocksController {
     }
 
     // Top N stocks by cumulative return for each subsector
-    @PostMapping(value = "/getTopNStocksBySubSector")
-    public List<SubSectorTopStocksVO> getTopNStocksBySubSector(@RequestBody @Valid SubSectorTopPerformingStocksRequestVO requestVO) {
+    @PostMapping(value = "/getTopFiveStocksBySubSector")
+    public List<SubSectorTopStocksVO> getTopFiveStocksBySubSector(@RequestBody @Valid SubSectorTopPerformingStocksRequestVO requestVO) {
         return marketAnalyticsService.getTopNStocksBySubSector(
                 requestVO.getFromDate(),
                 requestVO.getToDate()

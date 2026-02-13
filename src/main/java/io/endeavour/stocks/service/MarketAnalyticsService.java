@@ -289,7 +289,6 @@ public class MarketAnalyticsService {
      * Top N stocks by cumulative return for each subsector
      * @param fromDate
      * @param toDate
-     * @param num
      * @return
      */
     public List<SubSectorTopStocksVO> getTopNStocksBySubSector(LocalDate fromDate, LocalDate toDate) {
