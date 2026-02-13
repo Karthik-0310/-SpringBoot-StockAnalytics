@@ -251,6 +251,16 @@ public class StocksController {
         );
     }
 
+    // Top N stocks by cumulative return for each subsector
+    @PostMapping(value = "/getTopNStocksBySubSector")
+    public List<SubSectorTopStocksVO> getTopNStocksBySubSector(@RequestBody @Valid TopPerformingStocksRequestVO requestVO) {
+        return marketAnalyticsService.getTopNStocksBySubSector(
+                requestVO.getFromDate(),
+                requestVO.getToDate(),
+                requestVO.getLimit()
+        );
+    }
+
 
     /**
      * This Execption handler method that captures 2 kinds of exceptions thrown anywhere in the code

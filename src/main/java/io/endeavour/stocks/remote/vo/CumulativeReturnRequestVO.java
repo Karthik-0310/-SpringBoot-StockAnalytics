@@ -30,7 +30,7 @@ public class CumulativeReturnRequestVO {
     @Override
     public String toString() {
         return "CumulativeReturnRequestVO{" +
-                "tickersList=" + tickers +
+                "tickers=" + tickers +
                 '}';
     }
 }

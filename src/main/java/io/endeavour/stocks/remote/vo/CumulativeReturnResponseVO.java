@@ -36,11 +36,5 @@ public class CumulativeReturnResponseVO {
         return Objects.hashCode(tickerSymbol);
     }
 
-    @Override
-    public String toString() {
-        return "CumulativeReturnResponseVO{" +
-                "tickerSymbol='" + tickerSymbol + '\'' +
-                ", cumulativeReturn=" + cumulativeReturn +
-                '}';
-    }
+
 }

@@ -13,8 +13,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * this interface represents the Calculations API
- * Each abstract method in this interface represents a end point of the API
+ * This interface represents the Calculations API
+ * Each abstract method in this interface represents an end point of the API
  */
 @FeignClient(name = "stockCalculationsClient", url = "${client.stock-calculations.url}", configuration = {StockCalcAPIConfig.class})
 public interface StockCalculationsClient {
@@ -32,6 +32,5 @@ public interface StockCalculationsClient {
     public List<CumulativeReturnResponseVO> getCumulativeReturn(@PathVariable(value = "fromDate") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate fromDate,
                                                                 @PathVariable(value = "toDate") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate toDate,
                                                                 @RequestBody CumulativeReturnRequestVO requestVO);
-
 
 }
