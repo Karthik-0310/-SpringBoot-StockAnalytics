@@ -292,7 +292,7 @@ public class MarketAnalyticsService {
      * @param num
      * @return
      */
-    public List<SubSectorTopStocksVO> getTopNStocksBySubSector(LocalDate fromDate, LocalDate toDate, int num) {
+    public List<SubSectorTopStocksVO> getTopNStocksBySubSector(LocalDate fromDate, LocalDate toDate) {
         List<StockFundamentals> allStocksList = stockFundamentalsRepository.findAll();
 
         List<String> allTickerSymbolsList = allStocksList.stream()
@@ -338,7 +338,7 @@ public class MarketAnalyticsService {
 
             List<TopStockBySubSectorItemVO> items = rows.stream()
                     .sorted(Comparator.comparing(StockFundamentals::getCumulativeReturn).reversed())
-                    .limit(num)
+                    .limit(5)
                     .map(stock -> {
                         TopStockBySubSectorItemVO item = new TopStockBySubSectorItemVO();
                         item.setTickerSymbol(stock.getTickerSymbol());

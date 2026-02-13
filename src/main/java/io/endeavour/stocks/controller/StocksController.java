@@ -5,6 +5,7 @@ import io.endeavour.stocks.repository.stocks.StockFundamentalsRepository;
 import io.endeavour.stocks.request.FundamentalPriceHistoryRequestVO;
 import io.endeavour.stocks.request.PriceHistoryRequestVO;
 import io.endeavour.stocks.request.SpecificPriceHistoryRequestVO;
+import io.endeavour.stocks.request.SubSectorTopPerformingStocksRequestVO;
 import io.endeavour.stocks.request.TopPerformingStocksRequestVO;
 import io.endeavour.stocks.service.MarketAnalyticsService;
 import io.endeavour.stocks.validation.PriceHistoryValidator;
@@ -253,11 +254,10 @@ public class StocksController {
 
     // Top N stocks by cumulative return for each subsector
     @PostMapping(value = "/getTopNStocksBySubSector")
-    public List<SubSectorTopStocksVO> getTopNStocksBySubSector(@RequestBody @Valid TopPerformingStocksRequestVO requestVO) {
+    public List<SubSectorTopStocksVO> getTopNStocksBySubSector(@RequestBody @Valid SubSectorTopPerformingStocksRequestVO requestVO) {
         return marketAnalyticsService.getTopNStocksBySubSector(
                 requestVO.getFromDate(),
-                requestVO.getToDate(),
-                requestVO.getLimit()
+                requestVO.getToDate()
         );
     }
 
