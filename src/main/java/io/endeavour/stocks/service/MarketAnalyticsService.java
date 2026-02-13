@@ -286,7 +286,7 @@ public class MarketAnalyticsService {
     }
 
     /**
-     * Top N stocks by cumulative return for each subsector
+     * Top 5 stocks by cumulative return for each subsector
      * @param fromDate
      * @param toDate
      * @return
