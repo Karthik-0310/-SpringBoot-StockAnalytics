@@ -6,7 +6,6 @@ import io.endeavour.stocks.remote.StockCalculationsClient;
 import io.endeavour.stocks.remote.vo.CumulativeReturnResponseVO;
 import io.endeavour.stocks.repository.stocks.StockFundamentalsRepository;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -145,10 +144,6 @@ class MarketAnalyticsServiceTest {
         assertTrue(exception.getMessage().toUpperCase().contains(expectedMessageChunk.toUpperCase()));
 
     }
-
-
-
-
 
     /**
      * Method that can create a dummy StockFundamentals entity object with the given inputs

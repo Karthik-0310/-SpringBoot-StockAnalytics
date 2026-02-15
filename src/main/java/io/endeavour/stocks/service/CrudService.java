@@ -44,10 +44,10 @@ public class CrudService {
         return personRepository.save(person);
     }
 
-    public void updatePerson(Person person) {
+    public Person updatePerson(Person person) {
         int personID = person.getPersonID();
         if(personRepository.existsById(personID)){
-            insertPerson(Optional.of(person));
+            return insertPerson(Optional.of(person));
         }else{
             throw new StockException("Person ID to be updated does not exist in the database");
         }

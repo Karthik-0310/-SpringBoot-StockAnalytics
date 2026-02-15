@@ -50,11 +50,11 @@ public class CrudController {
     }
 
     @PutMapping(value = "/updatePerson")
-    public void updatePerson(@RequestParam(name = "personID") int personID,
-                             @RequestBody Optional<Person> optionalPerson){
+    public Person updatePerson(@RequestParam(name = "personID") int personID,
+                               @RequestBody Optional<Person> optionalPerson){
         if(optionalPerson.isPresent()){
             if(optionalPerson.get().getPersonID() == personID){
-                crudService.updatePerson(optionalPerson.get());
+                return crudService.updatePerson(optionalPerson.get());
             }else {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "PersonID does not match the personID  field in the object sent");
             }
